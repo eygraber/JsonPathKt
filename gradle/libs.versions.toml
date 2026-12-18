@@ -9,7 +9,7 @@ jackson = "2.23.1"
 
 kotlin = "2.5.0"
 
-kotest = "6.2.7"
+kotest = "6.3.0"
 
 ktlint = "1.8.0"
 
