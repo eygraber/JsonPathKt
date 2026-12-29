@@ -47,9 +47,11 @@ internal data class MultiArrayAccessorToken(
 
   fun runtimeIndices(node: JsonNode): List<Int> {
     if (runtimeRangeIndices.isEmpty()) return indices
-    if (node.type != JsonType.Array) return indices
-
-    val array = node.asArray
+    val size = when (node.type) {
+      JsonType.Array -> node.asArray.size
+      JsonType.Primitive -> node.asString?.length ?: return emptyList()
+      JsonType.Object, JsonType.Null -> return emptyList()
+    }
 
     val runtimeIndices = mutableListOf<Int>()
     var cursor = 0
@@ -64,17 +66,16 @@ internal data class MultiArrayAccessorToken(
         cursor += 2
 
         val start = if (startIndex < 0) {
-          val start = array.size + startIndex
+          val start = size + startIndex
           if (start < 0) 0 else start // even if we're out of bounds at start, always start from first item
         } else {
           startIndex
         }
 
-        // use endIndex if we have it, otherwise calculate from json array length
         val endInclusive = if (endIndex != null) {
           endIndex - 1
         } else {
-          array.size + offsetFromEnd - 1
+          size + offsetFromEnd - 1
         }
 
         if (start in 0..endInclusive) {
