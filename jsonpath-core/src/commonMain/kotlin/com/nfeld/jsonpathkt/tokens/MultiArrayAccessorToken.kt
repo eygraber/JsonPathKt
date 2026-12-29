@@ -45,7 +45,7 @@ internal data class MultiArrayAccessorToken(
     return node.copy(result, isWildcardScope = true)
   }
 
-  private fun runtimeIndices(node: JsonNode): List<Int> {
+  fun runtimeIndices(node: JsonNode): List<Int> {
     if (runtimeRangeIndices.isEmpty()) return indices
     if (node.type != JsonType.Array) return indices
 

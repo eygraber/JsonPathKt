@@ -98,7 +98,7 @@ internal object PathCompiler {
               is ObjectAccessorToken -> DeepScanObjectAccessorToken(listOf(token.key))
               is MultiObjectAccessorToken -> DeepScanObjectAccessorToken(token.keys)
               is ArrayAccessorToken -> DeepScanArrayAccessorToken(listOf(token.index))
-              is MultiArrayAccessorToken -> DeepScanArrayAccessorToken(token.indices)
+              is MultiArrayAccessorToken -> DeepScanArrayAccessorToken(token)
               is ArrayLengthBasedRangeAccessorToken -> DeepScanLengthBasedArrayAccessorToken(
                 startIndex = token.startIndex,
                 endIndex = token.endIndex,

@@ -5,11 +5,11 @@ import com.nfeld.jsonpathkt.json.JsonNode
 import com.nfeld.jsonpathkt.json.JsonType
 
 /**
- * Recursive scan for values/objects/arrays found for all [indices] specified. Returns a JsonArray containing results found.
- *
- * @param indices indices to retrieve values/objects for
+ * Recursively applies [accessor] to each array and collects the matching elements.
  */
-internal data class DeepScanArrayAccessorToken(val indices: List<Int>) : Token {
+internal data class DeepScanArrayAccessorToken(val accessor: MultiArrayAccessorToken) : Token {
+  constructor(indices: List<Int>) : this(MultiArrayAccessorToken(indices))
+
   private fun scan(node: JsonNode, result: JsonArrayBuilder) {
     when (node.type) {
       JsonType.Object ->
@@ -31,7 +31,7 @@ internal data class DeepScanArrayAccessorToken(val indices: List<Int>) : Token {
 
         else -> {
           // first add all requested indices to our results
-          indices.forEach { index ->
+          accessor.runtimeIndices(node).forEach { index ->
             ArrayAccessorToken(index).read(node)?.element?.let { element ->
               if (with(node) { element.isNotNull }) {
                 result.add(element)

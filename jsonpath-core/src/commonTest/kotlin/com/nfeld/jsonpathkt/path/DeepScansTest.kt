@@ -10,6 +10,12 @@ import kotlin.test.Test
 
 class DeepScansTest {
   @Test
+  fun deep_scan_should_expand_union_ranges_for_each_array() {
+    val json = Json.parseToJsonElement("""{"a":[1,2,3],"b":[4,5,6,7]}""")
+    json.resolveAsType<List<Int>>("$..[0,-2:]") shouldBe listOf(1, 2, 3, 4, 6, 7)
+  }
+
+  @Test
   fun parse_should_get_String_list() {
     val expected = listOf(
       "Salazar Casey",
