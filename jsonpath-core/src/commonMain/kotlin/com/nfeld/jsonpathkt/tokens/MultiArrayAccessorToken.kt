@@ -21,11 +21,9 @@ internal data class MultiArrayAccessorToken(
     val result = when {
       node.isWildcardScope -> node.buildJsonArray {
         node.asArray.forEach { element ->
-          runtimeIndices(node).forEach { index ->
-            ArrayAccessorToken.read(
-              node.copy(element, isWildcardScope = false),
-              index,
-            )?.let { nextNode ->
+          val child = node.copy(element, isWildcardScope = false)
+          runtimeIndices(child).forEach { index ->
+            ArrayAccessorToken.read(child, index)?.let { nextNode ->
               if (nextNode.isNotNull) {
                 add(nextNode.element)
               }
@@ -47,11 +45,13 @@ internal data class MultiArrayAccessorToken(
     return node.copy(result, isWildcardScope = true)
   }
 
-  private fun runtimeIndices(node: JsonNode): List<Int> {
+  fun runtimeIndices(node: JsonNode): List<Int> {
     if (runtimeRangeIndices.isEmpty()) return indices
-    if (node.type != JsonType.Array) return indices
-
-    val array = node.asArray
+    val size = when (node.type) {
+      JsonType.Array -> node.asArray.size
+      JsonType.Primitive -> node.asString?.length ?: return emptyList()
+      JsonType.Object, JsonType.Null -> return emptyList()
+    }
 
     val runtimeIndices = mutableListOf<Int>()
     var cursor = 0
@@ -66,17 +66,16 @@ internal data class MultiArrayAccessorToken(
         cursor += 2
 
         val start = if (startIndex < 0) {
-          val start = array.size + startIndex
+          val start = size + startIndex
           if (start < 0) 0 else start // even if we're out of bounds at start, always start from first item
         } else {
           startIndex
         }
 
-        // use endIndex if we have it, otherwise calculate from json array length
         val endInclusive = if (endIndex != null) {
           endIndex - 1
         } else {
-          array.size + offsetFromEnd - 1
+          size + offsetFromEnd - 1
         }
 
         if (start in 0..endInclusive) {
