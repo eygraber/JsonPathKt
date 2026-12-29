@@ -9,6 +9,12 @@ import kotlin.test.Test
 
 class MultiArrayAccessorsTest {
   @Test
+  fun wildcard_should_resolve_union_ranges_per_array() {
+    val json = Json.parseToJsonElement("[[1,2,3],[4,5,6,7]]")
+    json.resolveAsType<List<Int>>("$[*][0,-1:]") shouldBe listOf(1, 3, 4, 7)
+  }
+
+  @Test
   fun parse_should_get_first_fourth_and_sixth_items() {
     LARGE_PARSED_JSON.resolveAsType<List<String>>("$[0]['tags'][0,3,5]") shouldBe listOf(
       "occaecat",

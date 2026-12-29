@@ -21,11 +21,9 @@ internal data class MultiArrayAccessorToken(
     val result = when {
       node.isWildcardScope -> node.buildJsonArray {
         node.asArray.forEach { element ->
-          runtimeIndices(node).forEach { index ->
-            ArrayAccessorToken.read(
-              node.copy(element, isWildcardScope = false),
-              index,
-            )?.let { nextNode ->
+          val child = node.copy(element, isWildcardScope = false)
+          runtimeIndices(child).forEach { index ->
+            ArrayAccessorToken.read(child, index)?.let { nextNode ->
               if (nextNode.isNotNull) {
                 add(nextNode.element)
               }
